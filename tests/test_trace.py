@@ -44,6 +44,7 @@ async def test_fastapi_middleware_propagates_x_request_id(monkeypatch):
     monkeypatch.setenv("ENV", "test")
     from fastapi import FastAPI
     from httpx import ASGITransport, AsyncClient
+
     from observability_core.trace import TRACE_ID, build_trace_id_middleware
 
     app = FastAPI()
@@ -65,6 +66,7 @@ async def test_fastapi_middleware_generates_when_missing(monkeypatch):
     monkeypatch.setenv("ENV", "test")
     from fastapi import FastAPI
     from httpx import ASGITransport, AsyncClient
+
     from observability_core.trace import TRACE_ID, build_trace_id_middleware
 
     app = FastAPI()

@@ -46,10 +46,10 @@ def _exception_status_code(hint: dict) -> int | None:
     exc = info[1]
     # stripe SDK exposes http_status; httpx puts it on .response.status_code
     if hasattr(exc, "http_status"):
-        return getattr(exc, "http_status")
+        return exc.http_status
     response = getattr(exc, "response", None)
     if response is not None and hasattr(response, "status_code"):
-        return getattr(response, "status_code")
+        return response.status_code
     return None
 
 
