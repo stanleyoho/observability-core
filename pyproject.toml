@@ -1,0 +1,45 @@
+[project]
+name = "observability-core"
+version = "0.1.0"
+description = "Shared observability primitives (structlog + Sentry + trace_id + Prometheus label helpers) for Stanley's service ecosystem."
+readme = "README.md"
+requires-python = ">=3.13"
+license = { text = "MIT" }
+authors = [{ name = "Stanley", email = "stanly7768@gmail.com" }]
+
+dependencies = [
+    "structlog>=24.0",
+    "sentry-sdk>=2.0",
+]
+
+[project.optional-dependencies]
+# FastAPI middleware is opt-in: pure-CLI / pure-worker services don't need it.
+fastapi = ["fastapi>=0.115", "starlette>=0.40"]
+# Prometheus label helpers are opt-in: services that only emit logs don't need it.
+prometheus = ["prometheus-client>=0.20"]
+# Dev/test extras.
+dev = [
+    "pytest>=8.0",
+    "pytest-asyncio>=0.24",
+    "httpx>=0.27",
+    "ruff>=0.7",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/observability_core"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "DTZ"]
