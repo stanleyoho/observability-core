@@ -1,9 +1,9 @@
 [project]
 name = "observability-core"
-version = "0.2.0"
+version = "0.2.1"
 description = "Shared observability primitives (structlog + Sentry + trace_id + Prometheus label helpers) for Stanley's service ecosystem."
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Stanley", email = "stanly7768@gmail.com" }]
 
@@ -38,7 +38,7 @@ testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers"]
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py311"
 line-length = 100
 
 [tool.ruff.lint]
