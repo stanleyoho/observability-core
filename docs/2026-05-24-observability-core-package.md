@@ -184,10 +184,12 @@ docker build --ssh default -t uni-seeker-backend:latest -f backend/Dockerfile.pr
 ### Stage 2 — Migrate 4 repos（~0.5 day per repo）
 
 每個 repo 一個 PR：
-- 加 dep `observability-core @ git+ssh://git@github.com/stanleyoho/observability-core.git@v0.1.0`
-- 把 `obs/logging.py` body 換成 `from observability_core import setup_logging` + 呼叫
+- 加 dep `observability-core @ git+ssh://git@github.com/stanleyoho/observability-core.git@v0.2.1` + `[tool.uv.sources]` entry
+- 把 `obs/logging.py` body 換成 `from observability_core import configure_logging, get_logger` + 呼叫（service-side **不**帶 `library` kwarg；library-side repo 如 AAE 才帶 `library="aae"`）
 - 同理 trace.py / sentry.py
 - 保留 `obs/metrics.py`（repo-specific）
+- 保留 repo-specific exception classes（如 `ExpectedDriftAlert` / `DriftAlert`）+ repo-specific decorators（如 `job_trace_wrapper`）— 透過 kwargs 注入 core 而非塞進 core
+- **⚠️ 更新 test patch target**（L.2 + L.3 兩個 sub-agent 獨立揭穿）：原本 mock `app.obs.sentry.sentry_sdk.init` 之類的 tests，migrate 後實際 call site 在 `observability_core.sentry.sentry_sdk.*` —— `mock.patch("observability_core.sentry.sentry_sdk.init")` 才會 hit。grep `mock.patch.*sentry_sdk` 找出全部要改
 - Dockerfile（若有）改 BuildKit SSH mount（見 §4 snippet）
 - 跑 repo pytest + smoke uvicorn `/metrics` + Sentry init
 - 每 repo PR 可獨立 merge / rollback
