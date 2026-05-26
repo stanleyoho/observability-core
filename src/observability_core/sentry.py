@@ -10,10 +10,11 @@ Service-specific extension points exposed as kwargs (so 4 repos can
 ship their own Stripe class list, webhook paths, notification-channel
 exceptions to drop, etc.) without copy-paste-drifting the filter logic.
 """
+
 from __future__ import annotations
 
 import os
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any, cast
 
 import sentry_sdk
 import structlog
@@ -36,7 +37,7 @@ def init_sentry(
     release: str | None = None,
     traces_sample_rate: float = 0.1,
     profiles_sample_rate: float = 0.0,
-    extra_integrations: "list[Integration] | None" = None,
+    extra_integrations: list[Integration] | None = None,
     # Filter extension points (service-specific overrides):
     drop_4xx_classes: frozenset[str] | set[str] | None = None,
     drop_exception_classes: tuple[type[BaseException], ...] = (),
@@ -70,12 +71,15 @@ def init_sentry(
         full_sample_paths=full_sample_paths,
     )
 
+    # sentry_sdk types `before_send` against its internal `Event` TypedDict;
+    # our filter returns the same shape under a more permissive `dict[str, Any]`
+    # signature. Cast across the boundary — runtime behaviour is identical.
     sentry_sdk.init(
         dsn=dsn,
         environment=env,
         release=release or os.getenv("OBS_VERSION", "unknown"),
         traces_sampler=_traces_sampler,
-        before_send=_before_send,
+        before_send=cast("Any", _before_send),
         profiles_sample_rate=profiles_sample_rate,
         send_default_pii=False,
         integrations=extra_integrations or [],

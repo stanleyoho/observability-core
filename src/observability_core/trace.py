@@ -9,12 +9,14 @@ The FastAPI middleware (:class:`TraceIdMiddleware`) is imported lazily — only
 services that actually use FastAPI need to import it, and the package's
 ``fastapi`` optional dep is only required at that import site.
 """
+
 from __future__ import annotations
 
 import uuid
+from collections.abc import Awaitable, Callable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
-from typing import TYPE_CHECKING, Iterator
+from typing import TYPE_CHECKING, Any
 
 import structlog
 
@@ -52,7 +54,7 @@ def trace_context(trace_id: str | None = None) -> Iterator[str]:
 # ── FastAPI / Starlette middleware ──────────────────────────────────────────
 
 
-def build_trace_id_middleware():
+def build_trace_id_middleware() -> Any:
     """Return a Starlette ``BaseHTTPMiddleware`` subclass binding trace_id.
 
     Lazy import so consumers without FastAPI installed can still use
@@ -66,12 +68,14 @@ def build_trace_id_middleware():
     from starlette.middleware.base import BaseHTTPMiddleware
 
     class TraceIdMiddleware(BaseHTTPMiddleware):
-        async def dispatch(  # type: ignore[override]
-            self, request: "Request", call_next
-        ) -> "Response":
+        async def dispatch(
+            self,
+            request: Request,
+            call_next: Callable[[Request], Awaitable[Response]],
+        ) -> Response:
             trace_id = request.headers.get(_HEADER) or new_trace_id()
             with trace_context(trace_id):
-                response = await call_next(request)
+                response: Response = await call_next(request)
             response.headers["X-Request-Id"] = trace_id
             return response
 

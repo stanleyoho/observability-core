@@ -3,6 +3,7 @@
 Exports the stable public API used by 4 service repos. Internal modules
 (``_sentry_filters``) are prefixed with underscore.
 """
+
 from __future__ import annotations
 
 from observability_core.logging import configure_logging, get_logger

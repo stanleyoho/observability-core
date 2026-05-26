@@ -1,0 +1,39 @@
+target-version = "py311"
+line-length = 100
+
+[lint]
+select = [
+    "F",      # pyflakes
+    "E", "W", # pycodestyle
+    "I",      # isort
+    "N",      # pep8-naming
+    "UP",     # pyupgrade
+    "B",      # flake8-bugbear
+    "A",      # flake8-builtins
+    "C4",     # flake8-comprehensions
+    "SIM",    # flake8-simplify
+    "TCH",    # flake8-type-checking
+    "RUF",    # ruff-specific
+    "PT",     # flake8-pytest-style
+    "DTZ",    # flake8-datetimez
+    "T20",    # flake8-print (no print() in production)
+]
+# Mirrors Uni-Seeker / smart_money / sports-prophet rationale:
+# - RUF001/002/003: 中文 / 全形符號 are intentional (zh-TW codebase).
+# - TC001/002/003: runtime-visible types are common in observability
+#   helpers that need to inspect types at call time.
+# - PT011 (pytest.raises too broad): tests are named specifically.
+ignore = ["RUF001", "RUF002", "RUF003", "TC001", "TC002", "TC003", "PT011"]
+allowed-confusables = ["：", "（", "）"]
+
+[lint.per-file-ignores]
+# Tests: tolerate assert / annotations / unused args / magic numbers /
+# datetime-tz / print / long lines — those are normal in test code.
+"tests/**/*.py" = [
+    "S101", "ANN", "ARG", "PLR2004", "DTZ", "T20", "E501",
+]
+"**/__init__.py" = ["F401"]
+"**/conftest.py" = ["DTZ"]
+
+[lint.isort]
+known-first-party = ["observability_core"]

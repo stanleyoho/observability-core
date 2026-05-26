@@ -1,4 +1,5 @@
 """structlog config tests."""
+
 import io
 import json
 from contextlib import redirect_stdout
@@ -9,6 +10,7 @@ import pytest
 def test_logging_emits_iso_timestamp(monkeypatch):
     monkeypatch.setenv("ENV", "prod")
     from observability_core.logging import configure_logging, get_logger
+
     configure_logging(service="test-service")
     log = get_logger("test_component")
     buf = io.StringIO()
@@ -23,6 +25,7 @@ def test_logging_emits_iso_timestamp(monkeypatch):
 def test_logging_emits_service_field(monkeypatch):
     monkeypatch.setenv("ENV", "prod")
     from observability_core.logging import configure_logging, get_logger
+
     configure_logging(service="test-service")
     log = get_logger("c")
     buf = io.StringIO()
@@ -35,6 +38,7 @@ def test_logging_emits_service_field(monkeypatch):
 def test_logging_dev_uses_console_renderer(monkeypatch):
     monkeypatch.setenv("ENV", "dev")
     from observability_core.logging import configure_logging, get_logger
+
     configure_logging(service="test-service")
     log = get_logger("c")
     buf = io.StringIO()
@@ -49,6 +53,7 @@ def test_logging_dev_uses_console_renderer(monkeypatch):
 def test_logging_prod_outputs_required_fields(monkeypatch):
     monkeypatch.setenv("ENV", "prod")
     from observability_core.logging import configure_logging, get_logger
+
     configure_logging(service="test-service", version="1.0.0+abc")
     log = get_logger("billing_webhook")
     buf = io.StringIO()
@@ -68,6 +73,7 @@ def test_logging_environment_fallback_to_env_var(monkeypatch):
     """environment kwarg None → reads ENV env var."""
     monkeypatch.setenv("ENV", "staging")
     from observability_core.logging import configure_logging, get_logger
+
     configure_logging(service="test-service")
     log = get_logger("c")
     buf = io.StringIO()
@@ -81,6 +87,7 @@ def test_get_logger_binds_library_tag(monkeypatch):
     """v0.2.0 — library kwarg binds 'library' key on every log line (library-side use)."""
     monkeypatch.setenv("ENV", "prod")
     from observability_core.logging import configure_logging, get_logger
+
     configure_logging(service="consumer-service")
     log = get_logger("prediction_engine.feedback_loop", library="aae")
     buf = io.StringIO()
@@ -96,6 +103,7 @@ def test_get_logger_without_library_kwarg_unchanged(monkeypatch):
     """v0.2.0 — service-side use (no library kwarg) must not gain a 'library' key."""
     monkeypatch.setenv("ENV", "prod")
     from observability_core.logging import configure_logging, get_logger
+
     configure_logging(service="test-service")
     log = get_logger("billing")
     buf = io.StringIO()
@@ -114,6 +122,7 @@ def test_get_logger_stdlib_fallback_when_structlog_missing(monkeypatch):
     installed structlog.
     """
     import observability_core.logging as ocl
+
     monkeypatch.setattr(ocl, "_HAS_STRUCTLOG", False)
     monkeypatch.setattr(ocl, "_structlog", None)
 
@@ -133,6 +142,7 @@ def test_get_logger_stdlib_fallback_when_structlog_missing(monkeypatch):
 def test_configure_logging_raises_without_structlog(monkeypatch):
     """v0.2.0 — configure_logging() is service-only and requires structlog explicitly."""
     import observability_core.logging as ocl
+
     monkeypatch.setattr(ocl, "_HAS_STRUCTLOG", False)
     monkeypatch.setattr(ocl, "_structlog", None)
 
