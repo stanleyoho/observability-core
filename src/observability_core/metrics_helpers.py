@@ -13,6 +13,7 @@ its own ``metrics.py`` with KPI-specific Counter / Histogram definitions,
 imports these helpers, and threads them through ``labels(**...)`` calls
 so labels stay normalised.
 """
+
 from __future__ import annotations
 
 import os
@@ -41,8 +42,13 @@ def common_label_values(
         Dict with keys ``service``, ``environment``, ``version`` — pass via
         ``my_counter.labels(**common_label_values(service=...))``.
     """
+    # Explicit narrowing: `environment or os.getenv(...)` can yield
+    # `str | None` if the env var is unset and the override is also None.
+    # Both env-var calls have non-None defaults so the result is always str.
+    resolved_env: str = environment or os.getenv("ENV", "dev") or "dev"
+    resolved_version: str = version or os.getenv("OBS_VERSION", "unknown") or "unknown"
     return {
         "service": service,
-        "environment": environment or os.getenv("ENV", "dev"),
-        "version": version or os.getenv("OBS_VERSION", "unknown"),
+        "environment": resolved_env,
+        "version": resolved_version,
     }

@@ -20,6 +20,7 @@ stdlib adapter exposing the BoundLogger API surface (info / warning /
 error / debug / exception / bind) — keeps the library import-safe in
 dependency-light environments.
 """
+
 from __future__ import annotations
 
 import logging as _stdlib_logging
@@ -29,6 +30,7 @@ from typing import Any
 
 try:
     import structlog as _structlog
+
     _HAS_STRUCTLOG = True
 except ImportError:  # pragma: no cover - exercised only without structlog
     _structlog = None  # type: ignore[assignment]
@@ -56,7 +58,7 @@ class _StdlibBoundLogger:
         self._logger = logger
         self._context = dict(context or {})
 
-    def bind(self, **new_context: Any) -> "_StdlibBoundLogger":
+    def bind(self, **new_context: Any) -> _StdlibBoundLogger:
         merged = {**self._context, **new_context}
         return _StdlibBoundLogger(self._logger, merged)
 
@@ -183,8 +185,6 @@ def get_logger(component: str, *, library: str | None = None) -> Any:
     if _HAS_STRUCTLOG:
         return _structlog.get_logger().bind(**context)
     return _StdlibBoundLogger(
-        _stdlib_logging.getLogger(
-            f"{library}.{component}" if library else component
-        ),
+        _stdlib_logging.getLogger(f"{library}.{component}" if library else component),
         context=context,
     )

@@ -1,4 +1,5 @@
 """trace_id ContextVar + FastAPI middleware tests."""
+
 import io
 import json
 from contextlib import redirect_stdout
@@ -8,6 +9,7 @@ import pytest
 
 def test_new_trace_id_returns_unique_strings():
     from observability_core.trace import new_trace_id
+
     ids = {new_trace_id() for _ in range(50)}
     assert len(ids) == 50
     for i in ids:
@@ -18,6 +20,7 @@ def test_trace_context_binds_to_structlog(monkeypatch):
     monkeypatch.setenv("ENV", "prod")
     from observability_core.logging import configure_logging, get_logger
     from observability_core.trace import trace_context
+
     configure_logging(service="test-service")
     log = get_logger("test")
     buf = io.StringIO()
@@ -34,8 +37,10 @@ def test_trace_context_binds_to_structlog(monkeypatch):
 
 def test_trace_context_generates_when_none():
     from observability_core.trace import trace_context
+
     with trace_context() as tid:
-        assert tid and len(tid) >= 32
+        assert tid
+        assert len(tid) >= 32
 
 
 @pytest.mark.asyncio
@@ -80,5 +85,6 @@ async def test_fastapi_middleware_generates_when_missing(monkeypatch):
         r = await ac.get("/probe")
     assert r.status_code == 200
     generated = r.headers.get("X-Request-Id")
-    assert generated and len(generated) >= 32
+    assert generated
+    assert len(generated) >= 32
     assert r.json()["trace_id"] == generated
