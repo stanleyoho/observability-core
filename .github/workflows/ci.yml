@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "**.py"
+      - "ruff.toml"
+      - "pyproject.toml"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "**.py"
+      - "ruff.toml"
+      - "pyproject.toml"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-typecheck-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          version: "latest"
+
+      - name: Set up Python
+        # The package itself supports >=3.11 per pyproject. Pin CI to 3.12
+        # to match the consumer-service Python (smart_money / sports-prophet
+        # / Uni-Seeker backend) so type errors that surface at runtime in
+        # downstream repos are caught here.
+        run: uv python install 3.12
+
+      - name: Install dependencies (runtime + all extras + dev)
+        run: |
+          uv venv
+          uv pip install -e ".[fastapi,prometheus,dev]"
+
+      - name: Lint (ruff check)
+        run: uv run --no-sync ruff check .
+
+      - name: Format check (ruff format --check)
+        run: uv run --no-sync ruff format --check .
+
+      - name: Type check (mypy strict)
+        run: uv run --no-sync mypy src/observability_core
+
+      - name: Test (pytest)
+        run: uv run --no-sync pytest -q
